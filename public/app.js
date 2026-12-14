@@ -27,6 +27,9 @@
     overlayShown: false,
     certificate: null,
     polling: false,
+    pollTimer: null,
+    wsFailures: 0,
+    wsGaveUp: false,
     wallets: [],
     browserWallet: null,
     ui: {},
@@ -130,7 +133,15 @@
 
   /* ------------------------------------------------------------------ ws */
 
+  // Serverless hosts (Vercel, Netlify, Cloudflare Pages) cannot hold a
+  // WebSocket. Skip it there so the console stays clean and the page uses REST.
+  const NO_WS_HOST = /(\.vercel\.app|\.netlify\.app|\.pages\.dev)$/i.test(location.hostname);
+
   function connect() {
+    if (state.wsGaveUp || NO_WS_HOST) {
+      startPolling();
+      return;
+    }
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
     const url = `${proto}://${location.host}/ws`;
     let socket;
@@ -141,8 +152,11 @@
       return;
     }
     state.ws = socket;
+    let opened = false;
 
     socket.addEventListener('open', () => {
+      opened = true;
+      state.wsFailures = 0;
       state.reconnectDelay = 800;
       stopPolling();
       setConnectionPill('connecting');
@@ -157,10 +171,22 @@
       handleMessage(message);
     });
     socket.addEventListener('close', () => {
-      // No WebSocket (for example a static dashboard host): keep the page live
-      // by polling the REST snapshot instead of freezing.
+      state.ws = null;
+      // No WebSocket (for example a host that only serves static files): keep
+      // the page live by polling the REST snapshot instead of freezing.
       startPolling();
       if (state.terminated) return;
+      if (!opened) {
+        // Two quick misses mean the host has no WebSocket endpoint. Stop here
+        // instead of retrying forever and filling the console with errors.
+        state.wsFailures += 1;
+        if (state.wsFailures >= 2) {
+          state.wsGaveUp = true;
+          return;
+        }
+      } else {
+        state.wsFailures = 0;
+      }
       setConnectionPill('offline');
       scheduleReconnect();
     });
@@ -174,6 +200,7 @@
   }
 
   function scheduleReconnect() {
+    if (state.wsGaveUp || NO_WS_HOST) return;
     const delay = Math.min(8000, state.reconnectDelay);
     state.reconnectDelay = Math.min(15000, state.reconnectDelay * 1.8);
     setTimeout(connect, delay);
@@ -1153,6 +1180,7 @@
       const pill = state.ui.statusPill;
       if (pill) {
         pill.className = 'pill pill-amber';
+        pill.title = 'Live over REST polling every 2 s. Open the page on the trading PC for the full WebSocket stream.';
         pill.innerHTML = '<i></i><b>LIVE • REST POLLING</b>';
       }
     } else if (mode === 'offline') {
