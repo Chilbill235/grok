@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GROK-BOT // SOLANA TRADING FLOOR</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050b12'/%3E%3Cpath d='M16 6l8 5v10l-8 5-8-5V11z' fill='%2300e676'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grid-glow" aria-hidden="true"></div>
+
+    <header class="hud">
+      <div class="brand">
+        <div class="logo">◈</div>
+        <div class="brand-text">
+          <h1>GROK-BOT</h1>
+          <p>4-BOT SOLANA MAINNET FLOOR</p>
+        </div>
+      </div>
+
+      <div class="hud-mid">
+        <span id="statusPill" class="pill pill-amber"><i></i><b>CONNECTING</b></span>
+        <button id="walletChip" class="chip wallet-chip mono" title="Switch the signing wallet">
+          WALLET -- ▾
+        </button>
+        <span id="oracleChip" class="chip mono">SOL $--</span>
+        <span id="rpcChip" class="chip mono">RPC --ms</span>
+        <span id="clientsChip" class="chip mono">0 GUI</span>
+      </div>
+
+      <div class="hud-actions">
+        <button id="audioToggle" class="ghost small" title="Toggle trade audio alerts">🔊 ALERTS ON</button>
+        <button id="armToggle" class="arm" title="Arm live mainnet trading">
+          <span class="arm-led"></span>
+          <span id="armLabel">ARM LIVE TRADING</span>
+        </button>
+        <button id="killBtn" class="kill" title="Terminate the swarm and wipe the key">EMERGENCY KILL</button>
+      </div>
+    </header>
+
+    <div id="manualBanner" class="manual-banner hidden">
+      <b>BROWSER SIGNING</b>
+      <span>Every trade needs your approval in Phantom or Solflare. Automatic entries and protective exits are paused.</span>
+    </div>
+
+    <main>
+      <section class="kpi-row">
+        <article class="kpi">
+          <span class="kpi-label">TOTAL WALLET EQUITY (USD)</span>
+          <strong id="kpiEquity" class="kpi-value mono">$0.00</strong>
+          <span id="kpiEquitySub" class="kpi-sub mono">SOL -- · tokens $0.00</span>
+        </article>
+        <article class="kpi">
+          <span class="kpi-label">NET SESSION PnL (USD)</span>
+          <strong id="kpiPnl" class="kpi-value mono">$0.00</strong>
+          <span id="kpiPnlSub" class="kpi-sub mono">realized $0.00 · unrealized $0.00</span>
+        </article>
+        <article class="kpi">
+          <span class="kpi-label">SURVIVAL RUNWAY LEFT (USD)</span>
+          <strong id="kpiRunway" class="kpi-value mono">$0.00</strong>
+          <span id="kpiRunwaySub" class="kpi-sub mono">death at $0 equity · loss cap $0</span>
+        </article>
+        <article class="kpi">
+          <span class="kpi-label">WIN RATE / PROFIT FACTOR</span>
+          <strong id="kpiWin" class="kpi-value mono">0% / 0.00</strong>
+          <span id="kpiWinSub" class="kpi-sub mono">0 wins · 0 losses</span>
+        </article>
+      </section>
+
+      <section class="panel survival">
+        <div class="survival-top">
+          <span class="label">SWARM SURVIVAL HEALTH</span>
+          <span id="healthText" class="mono survival-pct">--%</span>
+        </div>
+        <div class="health-track">
+          <div id="healthFill" class="health-fill"></div>
+          <div class="health-mark" title="Critical zone: 10% life"></div>
+          <div class="health-mark loss" title="Warning zone: 25% life"></div>
+        </div>
+        <div class="survival-foot mono">
+          <span>START <b id="startEquity">$0.00</b></span>
+          <span>FLOOR <b id="floorEquity">$0.00</b></span>
+          <span>DRAWDOWN <b id="drawdownVal">$0.00</b></span>
+          <span>RUNWAY <b id="runwayVal">$0.00</b></span>
+          <span>OPEN <b id="openCount">0</b></span>
+        </div>
+      </section>
+
+      <section class="bots">
+        <article class="panel bot" id="bot-BOT1">
+          <header class="bot-head">
+            <div>
+              <h3>BOT 1 · WATCHER-SCOUT</h3>
+              <p>Discovery &amp; FOMO radar</p>
+            </div>
+            <div class="bot-meta">
+              <span id="state-BOT1" class="badge">BOOTING</span>
+              <span id="ops-BOT1" class="mono ops">0/s</span>
+            </div>
+          </header>
+          <div id="head-BOT1" class="bot-line mono">Booting</div>
+          <div id="log-BOT1" class="term mono"></div>
+        </article>
+
+        <article class="panel bot" id="bot-BOT2">
+          <header class="bot-head">
+            <div>
+              <h3>BOT 2 · SCAM-SHIELD</h3>
+              <p>9-point rug &amp; honeypot forensics</p>
+            </div>
+            <div class="bot-meta">
+              <span id="state-BOT2" class="badge">BOOTING</span>
+              <span id="ops-BOT2" class="mono ops">0/s</span>
+            </div>
+          </header>
+          <div id="head-BOT2" class="bot-line mono">Booting</div>
+          <div id="log-BOT2" class="term mono"></div>
+        </article>
+
+        <article class="panel bot" id="bot-BOT3">
+          <header class="bot-head">
+            <div>
+              <h3>BOT 3 · TRADE-EXECUTOR</h3>
+              <p>Local signing buy/sell engine</p>
+            </div>
+            <div class="bot-meta">
+              <span id="state-BOT3" class="badge">BOOTING</span>
+              <span id="ops-BOT3" class="mono ops">0/s</span>
+            </div>
+          </header>
+          <div id="head-BOT3" class="bot-line mono">Booting</div>
+          <div id="log-BOT3" class="term mono"></div>
+        </article>
+
+        <article class="panel bot" id="bot-BOT4">
+          <header class="bot-head">
+            <div>
+              <h3>BOT 4 · PROFIT-REAPER</h3>
+              <p>Position guardian &amp; survival warden</p>
+            </div>
+            <div class="bot-meta">
+              <span id="state-BOT4" class="badge">BOOTING</span>
+              <span id="ops-BOT4" class="mono ops">0/s</span>
+            </div>
+          </header>
+          <div id="head-BOT4" class="bot-line mono">Booting</div>
+          <div id="log-BOT4" class="term mono"></div>
+        </article>
+      </section>
+
+      <section class="panel table-panel">
+        <header class="panel-head">
+          <h2>ACTIVE POSITIONS</h2>
+          <span id="posCount" class="mono muted">0 open</span>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>TOKEN</th>
+                <th>ENTRY</th>
+                <th>COST</th>
+                <th>VALUE</th>
+                <th>uPNL</th>
+                <th>PEAK</th>
+                <th>TP / SL</th>
+                <th>TX</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="posBody">
+              <tr class="empty"><td colspan="9">No open positions. BOT 3 is waiting for an audited setup.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel table-panel">
+        <header class="panel-head">
+          <h2>PUMP.FUN DISCOVERY RADAR</h2>
+          <span id="radarCount" class="mono muted">0 tokens</span>
+        </header>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>TOKEN</th>
+                <th>AGE</th>
+                <th>MCAP</th>
+                <th>LIQUIDITY</th>
+                <th>CURVE</th>
+                <th>BUY / SELL</th>
+                <th>FOMO</th>
+                <th>AUDIT</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="radarBody">
+              <tr class="empty"><td colspan="9">Radar booting. New Pump.fun launches will appear here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel drawer">
+        <nav class="tabs">
+          <button class="tab active" data-tab="equity">EQUITY CURVE</button>
+          <button class="tab" data-tab="ledger">TRADE LEDGER</button>
+          <button class="tab" data-tab="config">RISK CONFIG</button>
+          <span class="spacer"></span>
+          <button id="exportBtn" class="ghost small">EXPORT CSV</button>
+        </nav>
+
+        <div class="tab-panel active" id="tab-equity">
+          <div class="chart-wrap">
+            <svg id="equityChart" viewBox="0 0 1000 260" preserveAspectRatio="none" role="img" aria-label="Equity curve"></svg>
+          </div>
+          <div class="chart-legend mono">
+            <span><i class="dot equity"></i>Total equity USD</span>
+            <span><i class="dot floor"></i>Survival floor</span>
+            <span id="chartMeta">waiting for the first snapshot</span>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-ledger">
+          <div class="table-wrap ledger-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>TIME</th>
+                  <th>SIDE</th>
+                  <th>TOKEN</th>
+                  <th>USD</th>
+                  <th>REALIZED</th>
+                  <th>REASON</th>
+                  <th>STATUS</th>
+                  <th>TX</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerBody">
+                <tr class="empty"><td colspan="8">No trades yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-config">
+          <form id="configForm" class="config-grid"></form>
+          <div class="config-actions">
+            <button id="configSaveBtn" class="primary" type="submit" form="configForm">SAVE &amp; HOT-RELOAD</button>
+            <span id="configMsg" class="mono muted"></span>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot mono">
+        <span>REAL MAINNET SIGNING · HOT WALLET ONLY · NO PAPER MODE</span>
+        <span id="clock">--:--:--</span>
+      </footer>
+    </main>
+
+    <div id="overlay" class="overlay hidden">
+      <div class="overlay-box">
+        <h2>SWARM TERMINATED</h2>
+        <p class="overlay-sub">CAPITAL DEPLETED / ALL BUYING, SELLING &amp; CRYPTOGRAPHIC SIGNING PERMANENTLY HALTED</p>
+        <dl id="overlayDetails" class="overlay-details mono"></dl>
+        <p class="overlay-note mono">Restart the Node.js process from Windows and reset your thresholds to trade again.</p>
+      </div>
+    </div>
+
+    <div id="walletModal" class="modal hidden">
+      <div class="modal-box wallet-box">
+        <header class="wallet-head">
+          <div>
+            <h3>WALLET <span class="wallet-dot"></span></h3>
+            <p class="wallet-sub">Pick who signs. A hot wallet trades alone. A browser wallet signs each trade itself.</p>
+          </div>
+          <button id="walletClose" class="ghost small" type="button">CLOSE</button>
+        </header>
+
+        <div class="mode-bar">
+          <button id="modeLocal" class="mode-card active" data-mode="local" type="button">
+            <span class="mode-tag">AUTO</span>
+            <b>HOT WALLET</b>
+            <small>Key file in memory. Bots trade alone.</small>
+          </button>
+          <button id="modeBrowser" class="mode-card" data-mode="browser" type="button">
+            <span class="mode-tag manual">MANUAL</span>
+            <b>BROWSER WALLET</b>
+            <small>You approve every trade in your wallet.</small>
+          </button>
+        </div>
+
+        <div id="walletModeNote" class="mode-note"></div>
+
+        <section class="wallet-block">
+          <span class="label">SIGNING WALLET</span>
+          <div class="wallet-hero">
+            <div class="wallet-hero-top">
+              <code id="walletActiveAddr" class="mono">--</code>
+              <button id="walletCopy" class="ghost small" type="button">COPY</button>
+            </div>
+            <div class="wallet-hero-meta mono">
+              <span>SOURCE <b id="walletActiveSource">--</b></span>
+              <span>BALANCE <b id="walletActiveBalance">--</b></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="wallet-block">
+          <span class="label">KEY FILES</span>
+          <ul id="walletList" class="wallet-list"></ul>
+        </section>
+
+        <section class="wallet-block">
+          <span class="label">BROWSER WALLET</span>
+          <p class="wallet-note">Phantom or Solflare signs. No private key ever leaves the extension.</p>
+          <div class="wallet-row">
+            <button id="walletConnect" class="primary small" type="button">CONNECT</button>
+            <span id="walletConnected" class="mono muted">not connected</span>
+          </div>
+          <p id="walletHint" class="wallet-hint"></p>
+        </section>
+
+        <section class="wallet-block">
+          <span class="label">IMPORT A HOT WALLET</span>
+          <p class="wallet-note">
+            Paste a base58 private key or a 64-number JSON array. It is written to
+            <code>data/wallets/</code> on this PC only, never sent to a server.
+          </p>
+          <input id="walletLabel" class="wallet-input" type="text" placeholder="Label (optional)" autocomplete="off" />
+          <textarea
+            id="walletSecret"
+            class="wallet-input"
+            rows="2"
+            placeholder="Private key (base58 or [64 numbers])"
+            autocomplete="off"
+            spellcheck="false"
+          ></textarea>
+          <div class="wallet-row">
+            <button id="walletImport" class="primary small" type="button">IMPORT WALLET</button>
+            <span id="walletMsg" class="mono muted"></span>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div id="modal" class="modal hidden">
+      <div class="modal-box">
+        <h3>CONFIRM EMERGENCY KILL</h3>
+        <p>This wipes the in-memory private key and permanently stops all buying, selling and signing. Open positions will be stranded.</p>
+        <div class="modal-actions">
+          <button id="modalCancel" class="ghost">CANCEL</button>
+          <button id="modalConfirm" class="kill">KILL THE SWARM</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="vendor/solana-web3.iife.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

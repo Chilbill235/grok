@@ -1,0 +1,11 @@
+# Never upload secrets or local state to a hosting provider.
+.env
+.env.*
+.solana
+data
+node_modules
+src
+config
+tests
+*.png
+tmp-*

@@ -1,0 +1,46 @@
+{
+  "survival": {
+    "max_daily_loss_usd": 50.0,
+    "survival_floor_usd": 25.0,
+    "max_concurrent_positions": 3,
+    "max_exposure_per_trade_usd": 15.0,
+    "min_sol_reserve_for_gas": 0.05
+  },
+  "forensics": {
+    "min_pool_age_sec": 45,
+    "max_pool_age_sec": 3600,
+    "min_quote_depth_usd": 4500,
+    "max_top10_holder_pct": 22.0,
+    "max_single_wallet_pct": 6.0,
+    "max_dev_sold_pct": 10.0,
+    "max_same_slot_bundle_buys": 3,
+    "require_revoked_authorities": true,
+    "enable_rugcheck_api": true,
+    "enable_honeypot_simulation": true
+  },
+  "strategy": {
+    "min_fomo_score": 68,
+    "min_bonding_curve_pct": 12.0,
+    "max_bonding_curve_pct": 78.0,
+    "min_buy_sell_ratio": 1.85,
+    "min_tx_per_minute": 18,
+    "min_unique_buyers_5m": 12
+  },
+  "execution": {
+    "max_slippage_bps": 250,
+    "priority_fee_micro_lamports": 150000,
+    "jito_tip_sol": 0.0005,
+    "use_jito_bundles": false,
+    "tx_confirm_timeout_ms": 20000
+  },
+  "exit_rules": {
+    "tp1_pct": 35.0,
+    "tp1_sell_portion": 0.5,
+    "tp2_pct": 85.0,
+    "tp2_sell_portion": 0.25,
+    "trailing_stop_pct": 15.0,
+    "hard_stop_loss_pct": 18.0,
+    "stagnation_timeout_sec": 180,
+    "emergency_exit_on_dev_sell": true
+  }
+}
